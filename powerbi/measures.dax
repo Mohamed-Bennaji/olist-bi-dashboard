@@ -1,0 +1,62 @@
+// ===== Olist BI - DAX measures =====
+// Create an empty table "_Measures" (Enter data) and add each measure there.
+// Model: fact_orders[order_date] -> dim_date[date]; fact_orders[customer_unique_id] -> dim_customer;
+//        dim_customer[customer_state] -> dim_state[state]; fact_order_items -> dim_product, dim_seller, dim_date.
+
+Delivered Orders = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_delivered] = 1 )
+
+Revenue = CALCULATE ( SUM ( fact_orders[payment_value] ), fact_orders[is_delivered] = 1 )
+
+Avg Order Value = DIVIDE ( [Revenue], [Delivered Orders] )
+
+Avg Rating = CALCULATE ( AVERAGE ( fact_orders[review_score] ), fact_orders[is_delivered] = 1 )
+
+Bad Review % =
+VAR reviewed = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_delivered] = 1, NOT ISBLANK ( fact_orders[review_score] ) )
+VAR bad = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_delivered] = 1, fact_orders[review_score] <= 2 )
+RETURN DIVIDE ( bad, reviewed )
+
+Late % = CALCULATE ( AVERAGE ( fact_orders[is_late] ), fact_orders[is_delivered] = 1 )
+
+Avg Delivery Days = CALCULATE ( AVERAGE ( fact_orders[delivery_days] ), fact_orders[is_delivered] = 1 )
+
+Rating Late = CALCULATE ( [Avg Rating], fact_orders[is_late] = 1 )
+
+Rating On Time = CALCULATE ( [Avg Rating], fact_orders[is_late] = 0 )
+
+Rating Gap = [Rating On Time] - [Rating Late]
+
+Customers = CALCULATE ( DISTINCTCOUNT ( fact_orders[customer_unique_id] ), fact_orders[is_delivered] = 1 )
+
+Repeat Customers =
+COUNTROWS (
+    FILTER (
+        VALUES ( fact_orders[customer_unique_id] ),
+        CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_delivered] = 1 ) > 1
+    )
+)
+
+Repeat Customer % = DIVIDE ( [Repeat Customers], [Customers] )
+
+Revenue PM = CALCULATE ( [Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
+
+Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )
+
+Revenue YTD = TOTALYTD ( [Revenue], dim_date[date] )
+
+Revenue PY = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+Revenue YoY % = DIVIDE ( [Revenue] - [Revenue PY], [Revenue PY] )
+
+Product Revenue = CALCULATE ( SUM ( fact_order_items[price] ), fact_order_items[order_status] = "delivered" )
+
+Category Share % = DIVIDE ( [Product Revenue], CALCULATE ( [Product Revenue], ALL ( dim_product[category] ) ) )
+
+Category Rank = RANKX ( ALL ( dim_product[category] ), [Product Revenue], , DESC, DENSE )
+
+Seller Rating =
+// average rating of the orders a seller took part in
+AVERAGEX (
+    SUMMARIZE ( fact_order_items, fact_order_items[order_id] ),
+    CALCULATE ( MAX ( fact_orders[review_score] ), TREATAS ( VALUES ( fact_order_items[order_id] ), fact_orders[order_id] ) )
+)

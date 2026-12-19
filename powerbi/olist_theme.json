@@ -1,0 +1,13 @@
+{
+  "name": "Analyst to AI - Olist",
+  "dataColors": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+  "good": "#0aac23", "neutral": "#f2a600", "bad": "#dc3c3d",
+  "background": "#ffffff", "foreground": "#191919", "tableAccent": "#257de0",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 13, "color": "#191919"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#666666"},
+    "callout": {"fontFace": "Segoe UI Bold", "fontSize": 26, "color": "#191919"}
+  },
+  "visualStyles": {"*": {"*": {"border": [{"show": false}], "background": [{"show": true, "transparency": 0}]}},
+                   "page": {"*": {"background": [{"color": {"solid": {"color": "#f6f7f9"}}, "transparency": 0}]}}}
+}
