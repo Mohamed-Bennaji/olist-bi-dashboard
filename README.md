@@ -7,6 +7,8 @@ A business intelligence project on ~100,000 real Olist orders (2016–2018): a s
 
 **▶ Live demo:** https://mohamed-bennaji.github.io/olist-bi-dashboard/
 
+**🎬 Video walkthrough:** https://youtu.be/-LNxao6kdrg
+
 ![Dashboard preview](docs/dashboard_preview.png)
 
 ---
